@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Center Enterprise System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #666;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .customer-list, .ticket-list, .agent-list {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 300px;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-open {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-in-progress {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-resolved {
+            background: #d1e7dd;
+            color: #0a3622;
+        }
+
+        .priority-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+
+        .priority-low {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .performance-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-view {
+            background: #0dcaf0;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-view:hover, .btn-edit:hover {
+            transform: scale(1.05);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quick-action-card {
+            flex: 1;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">🏢 Call Center Enterprise System</div>
+            <div class="user-info">
+                <span>Agent Dashboard</span>
+                <div class="user-avatar">JD</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('crm')">👥 CRM System</button>
+            <button class="tab-btn" onclick="switchTab('tickets')">🎫 Ticketing System</button>
+            <button class="tab-btn" onclick="switchTab('performance')">📈 Agent Performance</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">Total Customers</div>
+                    <div class="stat-value">2,547</div>
+                    <div class="stat-label">Active in system</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Open Tickets</div>
+                    <div class="stat-value">124</div>
+                    <div class="stat-label">Pending resolution</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Avg Response Time</div>
+                    <div class="stat-value">2.5h</div>
+                    <div class="stat-label">Last 24 hours</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Agent Availability</div>
+                    <div class="stat-value">87%</div>
+                    <div class="stat-label">Currently available</div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="switchTab('crm')">
+                    <div class="quick-action-icon">👥</div>
+                    <div>Add New Customer</div>
+                </div>
+                <div class="quick-action-card" onclick="switchTab('tickets')">
+                    <div class="quick-action-icon">🎫</div>
+                    <div>Create Ticket</div>
+                </div>
+                <div class="quick-action-card" onclick="switchTab('performance')">
+                    <div class="quick-action-icon">📊</div>
+                    <div>View Reports</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CRM System Tab -->
+        <div id="crm" class="tab-content">
+            <div class="customer-list">
+                <div class="list-header">
+                    <h2>Customer Relationship Management</h2>
+                    <div>
+                        <input type="text" class="search-box" placeholder="Search customers...">
+                        <button class="btn btn-primary">+ Add Customer</button>
+                    </div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Last Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CUS-001</td>
+                            <td>John Smith</td>
+                            <td>john.smith@email.com</td>
+                            <td>+1 234-567-8901</td>
+                            <td><span class="status-badge status-resolved">Active</span></td>
+                            <td>2 hours ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CUS-002</td>
+                            <td>Sarah Johnson</td>
+                            <td>sarah.j@email.com</td>
+                            <td>+1 234-567-8902</td>
+                            <td><span class="status-badge status-resolved">Active</span></td>
+                            <td>5 hours ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CUS-003</td>
+                            <td>Michael Brown</td>
+                            <td>m.brown@email.com</td>
+                            <td>+1 234-567-8903</td>
+                            <td><span class="status-badge status-in-progress">Pending</span></td>
+                            <td>1 day ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CUS-004</td>
+                            <td>Emily Davis</td>
+                            <td>emily.d@email.com</td>
+                            <td>+1 234-567-8904</td>
+                            <td><span class="status-badge status-resolved">Active</span></td>
+                            <td>3 days ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CUS-005</td>
+                            <td>David Wilson</td>
+                            <td>d.wilson@email.com</td>
+                            <td>+1 234-567-8905</td>
+                            <td><span class="status-badge status-resolved">Active</span></td>
+                            <td>1 week ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Edit</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Ticketing System Tab -->
+        <div id="tickets" class="tab-content">
+            <div class="ticket-list">
+                <div class="list-header">
+                    <h2>Ticketing System</h2>
+                    <div>
+                        <input type="text" class="search-box" placeholder="Search tickets...">
+                        <button class="btn btn-primary">+ Create Ticket</button>
+                    </div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Customer</th>
+                            <th>Subject</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TKT-1024</td>
+                            <td>John Smith</td>
+                            <td>Account access issue</td>
+                            <td><span class="priority-high">High</span></td>
+                            <td><span class="status-badge status-open">Open</span></td>
+                            <td>Agent 01</td>
+                            <td>1 hour ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Update</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TKT-1023</td>
+                            <td>Sarah Johnson</td>
+                            <td>Billing inquiry</td>
+                            <td><span class="priority-medium">Medium</span></td>
+                            <td><span class="status-badge status-in-progress">In Progress</span></td>
+                            <td>Agent 02</td>
+                            <td>3 hours ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Update</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TKT-1022</td>
+                            <td>Michael Brown</td>
+                            <td>Product feature request</td>
+                            <td><span class="priority-low">Low</span></td>
+                            <td><span class="status-badge status-resolved">Resolved</span></td>
+                            <td>Agent 03</td>
+                            <td>1 day ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Update</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TKT-1021</td>
+                            <td>Emily Davis</td>
+                            <td>Technical support needed</td>
+                            <td><span class="priority-high">High</span></td>
+                            <td><span class="status-badge status-in-progress">In Progress</span></td>
+                            <td>Agent 01</td>
+                            <td>2 days ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Update</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TKT-1020</td>
+                            <td>David Wilson</td>
+                            <td>General question</td>
+                            <td><span class="priority-low">Low</span></td>
+                            <td><span class="status-badge status-resolved">Resolved</span></td>
+                            <td>Agent 02</td>
+                            <td>3 days ago</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view">View</button>
+                                    <button class="btn-small btn-edit">Update</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Agent Performance Tab -->
+        <div id="performance" class="tab-content">
+            <div class="agent-list">
+                <div class="list-header">
+                    <h2>Agent Performance Monitoring</h2>
+                    <button class="btn btn-primary">📊 Generate Report</button>
+                </div>
+                
+                <div class="performance-chart">
+                    <div class="metric-card">
+                        <div class="metric-label">Average Resolution Time</div>
+                        <div class="metric-value">4.2h</div>
+                        <div class="metric-label">↓ 15% from last week</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Customer Satisfaction</div>
+                        <div class="metric-value">94%</div>
+                        <div class="metric-label">↑ 3% from last week</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Tickets Resolved Today</div>
+                        <div class="metric-value">67</div>
+                        <div class="metric-label">Target: 60</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">First Response Time</div>
+                        <div class="metric-value">12min</div>
+                        <div class="metric-label">↓ 8% from last week</div>
+                    </div>
+                </div>
+
+                <table class="table" style="margin-top: 2rem;">
+                    <thead>
+                        <tr>
+                            <th>Agent Name</th>
+                            <th>Total Tickets</th>
+                            <th>Resolved</th>
+                            <th>Avg Response Time</th>
+                            <th>Satisfaction Rate</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Agent 01 - Alex Turner</td>
+                            <td>156</td>
+                            <td>142</td>
+                            <td>1.8 hours</td>
+                            <td>96%</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 96%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Agent 02 - Maria Garcia</td>
+                            <td>143</td>
+                            <td>135</td>
+                            <td>2.1 hours</td>
+                            <td>94%</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 94%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Agent 03 - James Lee</td>
+                            <td>167</td>
+                            <td>151</td>
+                            <td>2.4 hours</td>
+                            <td>92%</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 92%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Agent 04 - Lisa Chen</td>
+                            <td>139</td>
+                            <td>128</td>
+                            <td>2.7 hours</td>
+                            <td>89%</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 89%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Agent 05 - Robert King</td>
+                            <td>152</td>
+                            <td>144</td>
+                            <td>2.0 hours</td>
+                            <td>95%</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 95%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
